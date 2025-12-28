@@ -1,0 +1,66 @@
+﻿<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:oxy="clr-namespace:OxyPlot.Maui.Skia;assembly=OxyPlot.Maui.Skia"
+    x:Class="PSSessionViewer.MainPage"
+    Title="PS Session Viewer">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Load Session File" 
+                     Order="Secondary"
+                     Clicked="OnLoadFileClicked" />
+        <ToolbarItem Text="Save Session File"
+                     Order="Secondary"
+                     Clicked="OnLoadFileClicked" />
+        <ToolbarItem Text="Legend"
+                     Order="Primary"
+                     Clicked="OnLegendClicked" />
+        <!-- Add more secondary items here              later and they'll all appear in the dropdown -->
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <!-- Main content -->
+        <Grid Padding="16">
+            <oxy:PlotView x:Name="PlotView"
+                          BackgroundColor="LightGray"
+                          MinimumHeightRequest="300" />
+        </Grid>
+
+        <!-- Overlay (semi-transparent background) -->
+        <BoxView x:Name="LegendOverlay"
+                 Color="Black"
+                 Opacity="0.5"
+                 IsVisible="False"
+                 InputTransparent="False">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnOverlayTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- Legend content panel -->
+        <Frame x:Name="LegendPanel"
+               BackgroundColor="White"
+               Padding="20"
+               Margin="40"
+               CornerRadius="10"
+               HasShadow="True"
+               IsVisible="False"
+               InputTransparent="False"
+               VerticalOptions="Center"
+               HorizontalOptions="Center"
+               MaximumWidthRequest="600"
+               MaximumHeightRequest="500">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <Label Grid.Row="0"
+                       Text="Legend"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <ScrollView Grid.Row="1">
+                    <VerticalStackLayout x:Name="CurveItemsContainer"
+                                         Spacing="8" />
+                </ScrollView>
+            </Grid>
+        </Frame>
+    </Grid>
+</ContentPage>
