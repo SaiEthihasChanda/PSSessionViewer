@@ -20,9 +20,29 @@
 
     <Grid>
         <!-- Main content -->
-        <Grid Padding="16">
-            <oxy:PlotView x:Name="PlotView"
-                          BackgroundColor="LightGray"
+        <Grid Padding="16" RowDefinitions="Auto,*" RowSpacing="12">
+            <!-- Settings buttons row -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="Graph Settings"
+                        Clicked="OnGraphSettingsClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="44" />
+                <Button Grid.Column="1"
+                        Text="Curve Settings"
+                        Clicked="OnCurveSettingsClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="44" />
+            </Grid>
+            
+            <!-- Plot view -->
+            <oxy:PlotView Grid.Row="1"
+                          x:Name="PlotView"
+                          BackgroundColor="White"
                           MinimumHeightRequest="300" />
         </Grid>
 
@@ -60,6 +80,145 @@
                     <VerticalStackLayout x:Name="CurveItemsContainer"
                                          Spacing="8" />
                 </ScrollView>
+            </Grid>
+        </Frame>
+
+        <!-- Graph Settings Panel -->
+        <Frame x:Name="GraphSettingsPanel"
+               BackgroundColor="White"
+               Padding="20"
+               Margin="40"
+               CornerRadius="10"
+               HasShadow="True"
+               IsVisible="False"
+               InputTransparent="False"
+               VerticalOptions="Center"
+               HorizontalOptions="Center"
+               MaximumWidthRequest="400"
+               MaximumHeightRequest="400">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="15">
+                <!-- Header -->
+                <Label Grid.Row="0"
+                       Text="Graph Settings"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                
+                <!-- Settings Options -->
+                <VerticalStackLayout Grid.Row="1" Spacing="20" Padding="10">
+                    <!-- Toggle Grid -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="Show Grid Lines"
+                               VerticalOptions="Center"
+                               FontSize="16" />
+                        <CheckBox Grid.Column="1"
+                                  x:Name="ShowGridCheckBox"
+                                  IsChecked="True"
+                                  CheckedChanged="OnShowGridChanged"
+                                  VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Toggle Smart Scaling -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="Smart Axis Scaling"
+                               VerticalOptions="Center"
+                               FontSize="16" />
+                        <CheckBox Grid.Column="1"
+                                  x:Name="SmartScalingCheckBox"
+                                  IsChecked="True"
+                                  CheckedChanged="OnSmartScalingChanged"
+                                  VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Toggle Curve Point Symbols -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="Show Point Symbols"
+                               VerticalOptions="Center"
+                               FontSize="16" />
+                        <CheckBox Grid.Column="1"
+                                  x:Name="ShowSymbolsCheckBox"
+                                  IsChecked="False"
+                                  CheckedChanged="OnShowSymbolsChanged"
+                                  VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Close Button -->
+                <Button Grid.Row="2"
+                        Text="Close"
+                        Clicked="OnCloseGraphSettings"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="44" />
+            </Grid>
+        </Frame>
+
+        <!-- Curve Settings Panel -->
+        <Frame x:Name="CurveSettingsPanel"
+               BackgroundColor="White"
+               Padding="20"
+               Margin="40"
+               CornerRadius="10"
+               HasShadow="True"
+               IsVisible="False"
+               InputTransparent="False"
+               VerticalOptions="Center"
+               HorizontalOptions="Center"
+               MaximumWidthRequest="400"
+               MaximumHeightRequest="350">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="15">
+                <!-- Header -->
+                <Label Grid.Row="0"
+                       Text="Curve Settings"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                
+                <!-- Settings Options -->
+                <VerticalStackLayout Grid.Row="1" Spacing="15" Padding="10">
+                    <!-- Peak Detection Section -->
+                    <Label Text="Peak Analysis"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           Margin="0,0,0,10" />
+                    
+                    <!-- Detect and Show Peaks Button -->
+                    <Button Text="Detect and Show Peaks"
+                            Clicked="OnDetectPeaksClicked"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="44" />
+                    
+                    <!-- Remove Peak Labels Button -->
+                    <Button Text="Remove Peak Labels"
+                            Clicked="OnRemovePeakLabelsClicked"
+                            BackgroundColor="#E74C3C"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="44" />
+                    
+                    <!-- Peak count label -->
+                    <Label x:Name="PeakCountLabel"
+                           Text="No peaks detected"
+                           FontSize="14"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"
+                           Margin="0,10,0,0" />
+                </VerticalStackLayout>
+
+                <!-- Close Button -->
+                <Button Grid.Row="2"
+                        Text="Close"
+                        Clicked="OnCloseCurveSettings"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="44" />
             </Grid>
         </Frame>
     </Grid>

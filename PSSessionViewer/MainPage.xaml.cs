@@ -12,10 +12,52 @@ namespace PSSessionViewer;
 public partial class MainPage : ContentPage
 {
     private List<CurveInfo> _curveInfoList = new();
+    private bool _showGrid = true;
+    private bool _smartScaling = true;
+    private bool _showSymbols = false;
+    private List<OxyPlot.Annotations.Annotation> _peakAnnotations = new();
 
     public MainPage()
     {
         InitializeComponent();
+        InitializeEmptyPlot();
+    }
+
+    private void InitializeEmptyPlot()
+    {
+        var model = new PlotModel
+        {
+            Title = "PS Session Viewer",
+            Background = OxyColors.White,
+            PlotAreaBorderColor = OxyColors.Black,
+            PlotAreaBorderThickness = new OxyThickness(1)
+        };
+
+        // Add default X-axis
+        model.Axes.Add(new LinearAxis
+        {
+            Position = AxisPosition.Bottom,
+            Title = "X-Axis",
+            MajorGridlineStyle = LineStyle.Solid,
+            MajorGridlineColor = OxyColor.FromRgb(220, 220, 220),
+            MinorGridlineStyle = LineStyle.Dot,
+            MinorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+            TicklineColor = OxyColors.Black
+        });
+
+        // Add default Y-axis
+        model.Axes.Add(new LinearAxis
+        {
+            Position = AxisPosition.Left,
+            Title = "Y-Axis",
+            MajorGridlineStyle = LineStyle.Solid,
+            MajorGridlineColor = OxyColor.FromRgb(220, 220, 220),
+            MinorGridlineStyle = LineStyle.Dot,
+            MinorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+            TicklineColor = OxyColors.Black
+        });
+
+        PlotView.Model = model;
     }
     private async void OnLoadFileClicked(object sender, EventArgs e)
     {
@@ -327,9 +369,337 @@ public partial class MainPage : ContentPage
 
     private void OnOverlayTapped(object sender, EventArgs e)
     {
-        // Hide overlay and panel when tapped
+        // Hide all overlay panels when tapped
         LegendOverlay.IsVisible = false;
         LegendPanel.IsVisible = false;
+        GraphSettingsPanel.IsVisible = false;
+        CurveSettingsPanel.IsVisible = false;
+    }
+
+    private void OnGraphSettingsClicked(object sender, EventArgs e)
+    {
+        // Show graph settings overlay
+        LegendOverlay.IsVisible = true;
+        GraphSettingsPanel.IsVisible = true;
+        
+        // Update checkboxes to reflect current state
+        ShowGridCheckBox.IsChecked = _showGrid;
+        SmartScalingCheckBox.IsChecked = _smartScaling;
+        ShowSymbolsCheckBox.IsChecked = _showSymbols;
+    }
+
+    private void OnCloseGraphSettings(object sender, EventArgs e)
+    {
+        LegendOverlay.IsVisible = false;
+        GraphSettingsPanel.IsVisible = false;
+    }
+
+    private void OnShowGridChanged(object sender, CheckedChangedEventArgs e)
+    {
+        _showGrid = e.Value;
+        UpdatePlotGridlines();
+    }
+
+    private void OnSmartScalingChanged(object sender, CheckedChangedEventArgs e)
+    {
+        _smartScaling = e.Value;
+        UpdatePlotScaling();
+    }
+
+    private void OnShowSymbolsChanged(object sender, CheckedChangedEventArgs e)
+    {
+        _showSymbols = e.Value;
+        UpdatePlotSymbols();
+    }
+
+    private void UpdatePlotGridlines()
+    {
+        if (PlotView?.Model?.Axes == null) return;
+
+        foreach (var axis in PlotView.Model.Axes)
+        {
+            if (_showGrid)
+            {
+                axis.MajorGridlineStyle = LineStyle.Solid;
+                axis.MajorGridlineColor = OxyColor.FromRgb(220, 220, 220);
+                axis.MinorGridlineStyle = LineStyle.Dot;
+                axis.MinorGridlineColor = OxyColor.FromRgb(240, 240, 240);
+            }
+            else
+            {
+                axis.MajorGridlineStyle = LineStyle.None;
+                axis.MinorGridlineStyle = LineStyle.None;
+            }
+        }
+
+        PlotView.InvalidatePlot(true);
+    }
+
+    private void UpdatePlotScaling()
+    {
+        if (PlotView?.Model?.Axes == null) return;
+
+        foreach (var axis in PlotView.Model.Axes)
+        {
+            if (axis is LinearAxis linearAxis)
+            {
+                if (_smartScaling)
+                {
+                    linearAxis.Minimum = double.NaN; // Auto-scale
+                    linearAxis.Maximum = double.NaN;
+                }
+                // If not smart scaling, keep current bounds (manual control would be added later)
+            }
+        }
+
+        PlotView.InvalidatePlot(true);
+    }
+
+    private void UpdatePlotSymbols()
+    {
+        if (PlotView?.Model?.Series == null) return;
+
+        foreach (var series in PlotView.Model.Series)
+        {
+            if (series is LineSeries lineSeries)
+            {
+                if (_showSymbols)
+                {
+                    lineSeries.MarkerType = MarkerType.Circle;
+                    lineSeries.MarkerSize = 4;
+                    lineSeries.MarkerFill = lineSeries.Color;
+                    lineSeries.MarkerStroke = lineSeries.Color;
+                }
+                else
+                {
+                    lineSeries.MarkerType = MarkerType.None;
+                }
+            }
+        }
+
+        PlotView.InvalidatePlot(true);
+    }
+
+    private void OnCurveSettingsClicked(object sender, EventArgs e)
+    {
+        // Show curve settings overlay
+        LegendOverlay.IsVisible = true;
+        CurveSettingsPanel.IsVisible = true;
+        UpdatePeakCountLabel();
+    }
+
+    private void OnCloseCurveSettings(object sender, EventArgs e)
+    {
+        LegendOverlay.IsVisible = false;
+        CurveSettingsPanel.IsVisible = false;
+    }
+
+    private void OnDetectPeaksClicked(object sender, EventArgs e)
+    {
+        if (PlotView?.Model?.Series == null || PlotView.Model.Series.Count == 0)
+        {
+            PeakCountLabel.Text = "No curves to analyze";
+            return;
+        }
+
+        if (PlotView.Model.Axes.Count < 2)
+        {
+            PeakCountLabel.Text = "Cannot detect peaks: insufficient axes";
+            return;
+        }
+
+        // Clear existing peak annotations
+        _peakAnnotations.Clear();
+        PlotView.Model.Annotations.Clear();
+
+        int totalExtremes = 0;
+
+        // Get axis bounds for boundary checking
+        var xAxis = PlotView.Model.Axes.FirstOrDefault(a => a.Position == AxisPosition.Bottom);
+        var yAxis = PlotView.Model.Axes.FirstOrDefault(a => a.Position == AxisPosition.Left);
+
+        if (xAxis == null || yAxis == null)
+        {
+            PeakCountLabel.Text = "Cannot detect peaks: axes not found";
+            return;
+        }
+
+        double xMin = xAxis.ActualMinimum;
+        double xMax = xAxis.ActualMaximum;
+        double yMin = yAxis.ActualMinimum;
+        double yMax = yAxis.ActualMaximum;
+
+        // Calculate margins for label positioning (10% of range)
+        double xRange = xMax - xMin;
+        double yRange = yMax - yMin;
+        double xMargin = xRange * 0.1;
+        double yMargin = yRange * 0.1;
+
+        foreach (var series in PlotView.Model.Series)
+        {
+            if (series is LineSeries lineSeries && lineSeries.IsVisible && lineSeries.Points.Count > 0)
+            {
+                var extremes = DetectExtremes(lineSeries);
+                
+                foreach (var extreme in extremes)
+                {
+                    totalExtremes++;
+
+                    // Determine label position to keep it within bounds
+                    var textVerticalAlignment = OxyPlot.VerticalAlignment.Bottom;
+                    var textHorizontalAlignment = OxyPlot.HorizontalAlignment.Center;
+
+                    // Adjust vertical alignment based on position in plot
+                    if (extreme.IsMaximum)
+                    {
+                        // For maxima, check if there's room above
+                        if (extreme.Point.Y > yMax - yMargin)
+                        {
+                            // Too close to top, position label below
+                            textVerticalAlignment = OxyPlot.VerticalAlignment.Top;
+                        }
+                        else
+                        {
+                            // Room above, position label above
+                            textVerticalAlignment = OxyPlot.VerticalAlignment.Bottom;
+                        }
+                    }
+                    else
+                    {
+                        // For minima, check if there's room below
+                        if (extreme.Point.Y < yMin + yMargin)
+                        {
+                            // Too close to bottom, position label above
+                            textVerticalAlignment = OxyPlot.VerticalAlignment.Bottom;
+                        }
+                        else
+                        {
+                            // Room below, position label below
+                            textVerticalAlignment = OxyPlot.VerticalAlignment.Top;
+                        }
+                    }
+
+                    // Adjust horizontal alignment based on position
+                    if (extreme.Point.X < xMin + xMargin)
+                    {
+                        // Too close to left, align label to right of point
+                        textHorizontalAlignment = OxyPlot.HorizontalAlignment.Left;
+                    }
+                    else if (extreme.Point.X > xMax - xMargin)
+                    {
+                        // Too close to right, align label to left of point
+                        textHorizontalAlignment = OxyPlot.HorizontalAlignment.Right;
+                    }
+                    else
+                    {
+                        // Centered is fine
+                        textHorizontalAlignment = OxyPlot.HorizontalAlignment.Center;
+                    }
+
+                    // Create text annotation with background box
+                    var textAnnotation = new OxyPlot.Annotations.TextAnnotation
+                    {
+                        Text = $"{(extreme.IsMaximum ? "MAX" : "MIN")}\n({extreme.Point.X:F3}, {extreme.Point.Y:F3})",
+                        TextPosition = extreme.Point,
+                        TextVerticalAlignment = textVerticalAlignment,
+                        TextHorizontalAlignment = textHorizontalAlignment,
+                        Background = OxyColor.FromArgb(230, 255, 255, 255),
+                        Stroke = extreme.IsMaximum ? OxyColors.Red : OxyColors.Blue,
+                        StrokeThickness = 1.5,
+                        FontSize = 10,
+                        FontWeight = OxyPlot.FontWeights.Bold,
+                        Padding = new OxyThickness(4, 2, 4, 2),
+                        Layer = OxyPlot.Annotations.AnnotationLayer.AboveSeries
+                    };
+
+                    // Add point marker annotation
+                    var pointAnnotation = new OxyPlot.Annotations.PointAnnotation
+                    {
+                        X = extreme.Point.X,
+                        Y = extreme.Point.Y,
+                        Shape = MarkerType.Circle,
+                        Size = 6,
+                        Fill = extreme.IsMaximum ? OxyColors.Red : OxyColors.Blue,
+                        Stroke = extreme.IsMaximum ? OxyColors.DarkRed : OxyColors.DarkBlue,
+                        StrokeThickness = 2,
+                        Layer = OxyPlot.Annotations.AnnotationLayer.AboveSeries
+                    };
+
+                    _peakAnnotations.Add(textAnnotation);
+                    _peakAnnotations.Add(pointAnnotation);
+                    PlotView.Model.Annotations.Add(textAnnotation);
+                    PlotView.Model.Annotations.Add(pointAnnotation);
+                }
+            }
+        }
+
+        PlotView.InvalidatePlot(true);
+        PeakCountLabel.Text = $"{totalExtremes} extreme{(totalExtremes != 1 ? "s" : "")} detected";
+    }
+
+    private List<(DataPoint Point, bool IsMaximum)> DetectExtremes(LineSeries series)
+    {
+        var extremes = new List<(DataPoint Point, bool IsMaximum)>();
+        var points = series.Points;
+
+        if (points.Count < 3) return extremes;
+
+        // Calculate statistics for filtering
+        var allYValues = points.Select(p => p.Y).OrderBy(y => y).ToList();
+        var median = allYValues[allYValues.Count / 2];
+        var q1 = allYValues[allYValues.Count / 4];
+        var q3 = allYValues[(3 * allYValues.Count) / 4];
+
+        // Detect both maxima and minima
+        for (int i = 1; i < points.Count - 1; i++)
+        {
+            var prev = points[i - 1];
+            var current = points[i];
+            var next = points[i + 1];
+
+            // Check if current point is a local maximum
+            if (current.Y > prev.Y && current.Y > next.Y)
+            {
+                // Filter: peak should be in upper half (above median)
+                if (current.Y > median)
+                {
+                    extremes.Add((current, true)); // Maximum
+                }
+            }
+            // Check if current point is a local minimum
+            else if (current.Y < prev.Y && current.Y < next.Y)
+            {
+                // Filter: trough should be in lower half (below median)
+                if (current.Y < median)
+                {
+                    extremes.Add((current, false)); // Minimum
+                }
+            }
+        }
+
+        return extremes;
+    }
+
+    private void OnRemovePeakLabelsClicked(object sender, EventArgs e)
+    {
+        if (PlotView?.Model?.Annotations == null) return;
+
+        _peakAnnotations.Clear();
+        PlotView.Model.Annotations.Clear();
+        PlotView.InvalidatePlot(true);
+        PeakCountLabel.Text = "No peaks detected";
+    }
+
+    private void UpdatePeakCountLabel()
+    {
+        if (_peakAnnotations.Count == 0)
+        {
+            PeakCountLabel.Text = "No peaks detected";
+        }
+        else
+        {
+            PeakCountLabel.Text = $"{_peakAnnotations.Count} peak{(_peakAnnotations.Count != 1 ? "s" : "")} detected";
+        }
     }
 
     private void PopulateCurveItems()

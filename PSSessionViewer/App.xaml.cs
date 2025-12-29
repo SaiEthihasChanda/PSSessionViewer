@@ -5,6 +5,9 @@
         public App()
         {
             InitializeComponent();
+            
+            // Force light mode app-wide
+            UserAppTheme = AppTheme.Light;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
