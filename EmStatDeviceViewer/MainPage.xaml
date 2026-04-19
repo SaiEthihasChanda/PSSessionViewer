@@ -1,0 +1,187 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EmStatDeviceViewer.MainPage"
+             Title="EmStat Device Viewer"
+             BackgroundColor="#F0F0F0">
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10" Padding="16">
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            <Label Text="EmStat Device Viewer"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+            <Label Text="Connect and view device details"
+                   FontSize="14"
+                   TextColor="Gray"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <!-- Main Content -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="15" Padding="0,10">
+                <!-- Device Connection Section -->
+                <Frame BorderColor="#E0E0E0"
+                       CornerRadius="10"
+                       Padding="15"
+                       HasShadow="True">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Device Connection"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        
+                        <Button x:Name="ScanButton"
+                                Text="Scan for Devices"
+                                Clicked="OnScanDevicesClicked"
+                                BackgroundColor="#512BD4"
+                                TextColor="White"
+                                CornerRadius="8"
+                                HeightRequest="44" />
+                        
+                        <Label x:Name="StatusLabel"
+                               Text="Ready to scan"
+                               FontSize="12"
+                               TextColor="Gray" />
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Device Info Section -->
+                <Frame BorderColor="#E0E0E0"
+                       CornerRadius="10"
+                       Padding="15"
+                       HasShadow="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Device Information"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="Serial Number"
+                                       FontSize="12"
+                                       TextColor="Gray" />
+                                <Label x:Name="SerialNumberLabel"
+                                       Text="N/A"
+                                       FontSize="14"
+                                       FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                <Label Text="Device Type"
+                                       FontSize="12"
+                                       TextColor="Gray" />
+                                <Label x:Name="DeviceTypeLabel"
+                                       Text="N/A"
+                                       FontSize="14"
+                                       FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <BoxView Color="#E0E0E0" HeightRequest="1" Margin="0,5" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="Firmware Version"
+                                       FontSize="12"
+                                       TextColor="Gray" />
+                                <Label x:Name="FirmwareVersionLabel"
+                                       Text="N/A"
+                                       FontSize="14"
+                                       FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                <Label Text="Hardware Version"
+                                       FontSize="12"
+                                       TextColor="Gray" />
+                                <Label x:Name="HardwareVersionLabel"
+                                       Text="N/A"
+                                       FontSize="14"
+                                       FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <BoxView Color="#E0E0E0" HeightRequest="1" Margin="0,5" />
+
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Device Name"
+                                   FontSize="12"
+                                   TextColor="Gray" />
+                            <Label x:Name="DeviceNameLabel"
+                                   Text="N/A"
+                                   FontSize="14"
+                                   FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Capabilities Section -->
+                <Frame BorderColor="#E0E0E0"
+                       CornerRadius="10"
+                       Padding="15"
+                       HasShadow="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Device Capabilities"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        
+                        <VerticalStackLayout x:Name="CapabilitiesContainer"
+                                             Spacing="8" />
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Connected Devices List -->
+                <Frame BorderColor="#E0E0E0"
+                       CornerRadius="10"
+                       Padding="15"
+                       HasShadow="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Available Devices"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        
+                        <CollectionView x:Name="DevicesCollectionView"
+                                        SelectionMode="Single">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Frame BorderColor="#D0D0D0"
+                                           CornerRadius="8"
+                                           Padding="10"
+                                           Margin="0,5">
+                                        <Label Text="{Binding .}"
+                                               FontSize="14"
+                                               LineBreakMode="WordWrap" />
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Label x:Name="NoDevicesLabel"
+                               Text="No devices found"
+                               HorizontalOptions="Center"
+                               TextColor="Gray"
+                               FontSize="12" />
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom Action Buttons -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="0,10">
+            <Button Grid.Column="0"
+                    Text="Clear Info"
+                    Clicked="OnClearClicked"
+                    BackgroundColor="#E74C3C"
+                    TextColor="White"
+                    CornerRadius="8"
+                    HeightRequest="44" />
+            <Button Grid.Column="1"
+                    Text="Refresh"
+                    Clicked="OnRefreshClicked"
+                    BackgroundColor="#27AE60"
+                    TextColor="White"
+                    CornerRadius="8"
+                    HeightRequest="44" />
+        </Grid>
+    </Grid>
+
+</ContentPage>

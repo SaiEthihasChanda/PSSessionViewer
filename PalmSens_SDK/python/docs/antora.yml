@@ -1,0 +1,15 @@
+name: python
+version: '1.8.1'
+title: PyPalmSens
+start_page: index.adoc
+nav:
+  - modules/ROOT/nav.adoc
+ext:
+  collector:
+  - run:
+      command: zensical build -f zensical.toml
+      dir: python
+    scan:
+      clean: true
+      dir: python/site
+      into: modules/ROOT/attachments/

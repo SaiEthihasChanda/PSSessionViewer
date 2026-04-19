@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sdkplot="clr-namespace:SDKPlot.Maui;assembly=SDKPlot.Maui"
+             xmlns:local="clr-namespace:testPSApp"
+             x:Class="testPSApp.MainPage"
+             x:DataType="local:MainPage"
+             BackgroundColor="#F8F9FA">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="0"
+            Spacing="0">
+
+            <!-- Header Section -->
+            <VerticalStackLayout Padding="20,20" Spacing="10" BackgroundColor="#2C3E50">
+                <Label
+                    Text="EmStat Peak Detector"
+                    FontSize="28"
+                    FontAttributes="Bold"
+                    TextColor="White"
+                    SemanticProperties.HeadingLevel="Level1" />
+                <Label
+                    Text="Advanced electrochemical analysis"
+                    FontSize="14"
+                    TextColor="#BDC3C7"
+                    FontAttributes="Italic" />
+            </VerticalStackLayout>
+
+            <!-- Main Content -->
+            <VerticalStackLayout
+                Padding="20,20"
+                Spacing="20">
+
+                <!-- Device Section -->
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Device Setup" FontSize="16" FontAttributes="Bold" TextColor="#2C3E50"/>
+                    <Border 
+                        StrokeShape="RoundRectangle 10,10,10,10"
+                        Stroke="#E8EFF5"
+                        StrokeThickness="1"
+                        Padding="12,8"
+                        BackgroundColor="White">
+                        <Picker x:Name="DevicePicker"
+                                Title="Select a device"
+                                ItemsSource="{Binding AvailableDevices}"
+                                SelectedItem="{Binding SelectedDevice}"
+                                TextColor="#2C3E50">
+                        </Picker>
+                    </Border>
+
+                    <FlexLayout JustifyContent="SpaceBetween">
+                        <Button
+                            x:Name="DiscoverBtn"
+                            Text="🔄 Refresh Devices"
+                            Clicked="DiscoverClicked"
+                            FlexLayout.Basis="48%"
+                            BackgroundColor="#3498DB"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            FontSize="13"/>
+
+                        <Button
+                            x:Name="ConnectBtn"
+                            Text="📡 Connect"
+                            Clicked="ConnectClicked"
+                            IsEnabled="False"
+                            FlexLayout.Basis="48%"
+                            BackgroundColor="#27AE60"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            FontSize="13"/>
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <!-- Activity Log Section -->
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Activity Log" FontSize="16" FontAttributes="Bold" TextColor="#2C3E50"/>
+                    <Border 
+                        StrokeShape="RoundRectangle 10,10,10,10"
+                        Stroke="#E8EFF5"
+                        StrokeThickness="1"
+                        Padding="12"
+                        BackgroundColor="White">
+                        <CollectionView ItemsSource="{Binding Log}"
+                                    HeightRequest="100"
+                                    ItemsUpdatingScrollMode="KeepLastItemInView"
+                                    />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Real-time Data Section -->
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Real-time Measurements" FontSize="16" FontAttributes="Bold" TextColor="#2C3E50"/>
+                    
+                    <FlexLayout JustifyContent="SpaceBetween">
+                        <!-- Potential Card -->
+                        <Border 
+                            FlexLayout.Basis="48%"
+                            StrokeShape="RoundRectangle 10,10,10,10"
+                            Stroke="#E8EFF5"
+                            StrokeThickness="1"
+                            Padding="16"
+                            BackgroundColor="White">
+                            <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                                <Label
+                                    x:Name="PotentialLabel"
+                                    Text="Potential"
+                                    FontSize="12"
+                                    TextColor="#7F8C8D"
+                                    FontAttributes="Bold" />
+                                <Label
+                                    x:Name="PotentialValue"
+                                    Text="-"
+                                    FontSize="22"
+                                    FontAttributes="Bold"
+                                    TextColor="#2C3E50" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Current Card -->
+                        <Border 
+                            FlexLayout.Basis="48%"
+                            StrokeShape="RoundRectangle 10,10,10,10"
+                            Stroke="#E8EFF5"
+                            StrokeThickness="1"
+                            Padding="16"
+                            BackgroundColor="White">
+                            <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                                <Label
+                                    x:Name="CurrentLabel"
+                                    Text="Current"
+                                    FontSize="12"
+                                    TextColor="#7F8C8D"
+                                    FontAttributes="Bold" />
+                                <Label
+                                    x:Name="CurrentValue"
+                                    Text="-"
+                                    FontSize="22"
+                                    FontAttributes="Bold"
+                                    TextColor="#2C3E50" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </FlexLayout>
+
+                    <!-- Status Card -->
+                    <Border 
+                        StrokeShape="RoundRectangle 10,10,10,10"
+                        Stroke="#E8EFF5"
+                        StrokeThickness="1"
+                        Padding="16"
+                        BackgroundColor="White">
+                        <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="4" HorizontalOptions="FillAndExpand">
+                                <Label
+                                    x:Name="StatusLabel"
+                                    Text="Status"
+                                    FontSize="12"
+                                    TextColor="#7F8C8D"
+                                    FontAttributes="Bold" />
+                                <Label
+                                    x:Name="StatusValue"
+                                    Text="-"
+                                    FontSize="18"
+                                    FontAttributes="Bold"
+                                    TextColor="#2C3E50" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Control Section -->
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Analysis Controls" FontSize="16" FontAttributes="Bold" TextColor="#2C3E50"/>
+                    
+                    <FlexLayout JustifyContent="SpaceBetween">
+                        <Button
+                            x:Name="MeasureBtn"
+                            Text="⚡ Measure"
+                            Clicked="MeasureClicked"
+                            IsEnabled="False"
+                            FlexLayout.Basis="48%"
+                            BackgroundColor="#E67E22"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            FontSize="13" />
+
+                        <Button
+                            x:Name="DetectPeaksBtn"
+                            Text="📊 Detect Peaks"
+                            Clicked="DetectPeaksClicked"
+                            IsEnabled="False"
+                            FlexLayout.Basis="48%"
+                            BackgroundColor="#9B59B6"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            FontSize="13" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <!-- Results Section -->
+                <VerticalStackLayout Spacing="12" Padding="0,10">
+                    <Label Text="Analysis Results" FontSize="16" FontAttributes="Bold" TextColor="#2C3E50"/>
+                    <Border 
+                        StrokeShape="RoundRectangle 10,10,10,10"
+                        Stroke="#E8EFF5"
+                        StrokeThickness="1"
+                        Padding="0"
+                        BackgroundColor="White">
+                        <sdkplot:PlotView x:Name="plotView1" HeightRequest="500" />
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>
+

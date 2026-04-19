@@ -1,0 +1,4 @@
+numpy
+pydantic
+pythonnet
+typing_extensions

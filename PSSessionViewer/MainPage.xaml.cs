@@ -67,15 +67,14 @@ public partial class MainPage : ContentPage
             {
                 PickerTitle = "Select a .pssession file"
             });
-            //Console.WriteLine("File picked.");
             if (result == null) return;
 
             // Load using the actual file path
-            var measurements = SimpleLoadSaveFunctions.LoadMeasurements(result.FullPath);
+            var measurements = SimpleLoadSaveFunctions.LoadMeasurements(result.FullPath); // palmsens sdk function, crucial 
             
             // Clear previous curve info
-            _curveInfoList.Clear();
-            //Console.WriteLine("loaded");
+            _curveInfoList.Clear(); //defined previously at class start
+            
 
             
             var model = new PlotModel 
@@ -101,7 +100,7 @@ public partial class MainPage : ContentPage
             {
                 foreach (var series in model.Series)
                 {
-                    series.TrackerFormatString = "{0}\n{1}: {2:0.###}\n{3}: {4:0.###}";
+                    series.TrackerFormatString = "{0}\n{1}: {2:0.###}\n{3}: {4:0.###}"; //needs explaining
                 }
             };
             
@@ -129,24 +128,24 @@ public partial class MainPage : ContentPage
                 OxyColors.Cyan, OxyColors.Magenta, OxyColors.Olive
             };
             
-            // Add curves to plot
-            foreach (var measurement in measurements)
+            
+            foreach (var measurement in measurements) //measurements from palmsens sdk load function
             {   
                 if (measurement.SimpleCurveCollection.Count > 0)
                 {
                     // Plot existing curves
                     int colorIndex = 0;
-                    foreach (var curve in measurement.SimpleCurveCollection)
+                    foreach (var curve in measurement.SimpleCurveCollection) //simplecurvecollection from palmsens sdk, returns list of curves
                     {
                         var lineSeries = new LineSeries 
                         { 
                             Title = curve.Title,
                             StrokeThickness = 2,
                             Color = colorPalette[colorIndex % colorPalette.Length],
-                            IsVisible = true // Make it toggleable
-                        };
-                        
-                        Console.WriteLine($"Adding curve: {curve.Title} with {curve.NDataPoints} points");
+                            IsVisible = true
+                        };//lineseries from oxyplot,parameters are inbuilt
+
+                        //Console.WriteLine($"Adding curve: {curve.Title} with {curve.NDataPoints} points");
                         
                         for (int i = 0; i < curve.NDataPoints; i++)
                         {
@@ -155,11 +154,7 @@ public partial class MainPage : ContentPage
                             lineSeries.Points.Add(new DataPoint(x, y));
                         }
                         
-                        if (curve.NDataPoints > 0)
-                        {
-                            Console.WriteLine($"First point: X={curve.XAxisValues[0]}, Y={curve.YAxisValues[0]}");
-                            Console.WriteLine($"Last point: X={curve.XAxisValues[curve.NDataPoints-1]}, Y={curve.YAxisValues[curve.NDataPoints-1]}");
-                        }
+                        
                         
                         model.Series.Add(lineSeries);
                         seriesCount++;

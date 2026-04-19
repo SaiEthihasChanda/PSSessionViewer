@@ -1,0 +1,37 @@
+= Software Development Kits
+:navtitle: Overview
+
+Software Development Kits (SDKs) are available for the ecosystems below. See the links for installation instructions, code documentation, and examples.
+
+[cols="a,a", frame=none, grid=none]
+|===
+|
+.Data analysis, prototyping, research
+* xref:python:ROOT:attachment$index.html[PyPalmSens] (Python SDK)
+* xref:matlab:ROOT:index.adoc[Matlab SDK]
+* xref:labview:ROOT:index.adoc[Labview SDK]
+
+.^| image:ROOT:platforms_python.png[Python logo, xref=python:ROOT:attachment$index.html]
+
+|
+..NET app development
+* xref:maui:ROOT:index.adoc[.NET MAUI SDK]
+* xref:winforms:ROOT:index.adoc[WinForms SDK]
+* xref:wpf:ROOT:index.adoc[WPF SDK]
+
+.^| image:ROOT:platforms_net.png[.NET logo, xref=maui:ROOT:index.adoc]
+|===
+
+== Which SDK should you use?
+
+For new projects, we recommend using xref:python:ROOT:index.adoc[PyPalmSens] for research, data analysis and prototyping, and the xref:maui:ROOT:index.adoc[.NET MAUI SDK] for native, cross-platform app development targeting Windows, Android, and iOS.
+Both of these SDKs are actively developed and will be first to receive new features, updates, and fixes.
+
+For existing codebases already using xref:matlab:ROOT:index.adoc[Matlab], xref:labview:ROOT:index.adoc[LabView], xref:winforms:ROOT:index.adoc[WinForms], or xref:wpf:ROOT:index.adoc[WPF], we maintain the other SDKs.
+These SDKs will continue to receive occasional bug fixes but are no longer under active development.
+
+== Getting help
+
+The best way to get help with the PalmSens SDKs is to https://www.palmsens.com/contact/[contact us directly].
+
+For development related matter (e.g. bug reports), https://github.com/PalmSens/PalmSens_SDK/issues[open an issue on our git repository].
